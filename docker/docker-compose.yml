@@ -1,0 +1,76 @@
+version: '3.8'
+
+# DinoBlockerPlugin Test Server
+# Uses the POK ASA Server Docker image with AsaApi enabled
+# 
+# Usage:
+#   docker-compose up -d        # Start server
+#   docker-compose logs -f      # View logs
+#   docker-compose down         # Stop server
+
+services:
+  asa-server:
+    image: acekorneya/asa_server:latest
+    container_name: dinoblocker-test-server
+    restart: unless-stopped
+    
+    environment:
+      # Server identification
+      - SESSION_NAME=DinoBlockerTestServer
+      - SERVER_PASSWORD=testpass
+      - SERVER_ADMIN_PASSWORD=adminpass123
+      
+      # Map settings
+      - SERVER_MAP=TheIsland_WP
+      - MAX_PLAYERS=10
+      
+      # AsaApi - REQUIRED for plugins
+      - API=TRUE
+      
+      # Ports
+      - ASA_PORT=7777
+      - QUERY_PORT=27015
+      - RCON_PORT=27020
+      - RCON_ENABLED=TRUE
+      
+      # Performance (test server - keep light)
+      - TAMING_SPEED=10.0
+      - HARVEST_AMOUNT=5.0
+      - XP_MULTIPLIER=10.0
+      
+      # Dino spawning settings (for testing)
+      - DINO_COUNT_MULTIPLIER=1.0
+      
+      # Disable mods for testing
+      - MODS=
+      
+      # Auto-update disabled for testing
+      - UPDATE_ON_START=FALSE
+      
+    ports:
+      - "7777:7777/udp"
+      - "7778:7778/udp"
+      - "27015:27015/udp"
+      - "27020:27020/tcp"   # RCON
+      
+    volumes:
+      # Server files persistence
+      - asa-server-data:/arkserver
+      
+      # Plugin mounting - mount your built plugin here
+      - ./plugins:/arkserver/ShooterGame/Binaries/Win64/ArkApi/Plugins
+      
+      # Logs
+      - ./logs:/arkserver/ShooterGame/Saved/Logs
+      
+    # Resource limits for test server
+    deploy:
+      resources:
+        limits:
+          memory: 16G
+        reservations:
+          memory: 8G
+
+volumes:
+  asa-server-data:
+    driver: local

@@ -1,0 +1,22 @@
+{
+    "General": {
+        "EmptyServerDelaySeconds": 1800,
+        "TestMode": false,
+        "TestModeDelaySeconds": 10,
+        "LogLevel": "info"
+    },
+    "SpawnControl": {
+        "Method": "block",
+        "WipeIntervalSeconds": 300,
+        "CountdownWarningSeconds": 60
+    },
+    "Notifications": {
+        "EnableCountdown": true,
+        "EnableStatusMessages": true,
+        "CountdownIntervals": [60, 30, 10, 5, 4, 3, 2, 1]
+    },
+    "RCON": {
+        "EnableCommands": true,
+        "CommandPrefix": "dinoblocker"
+    }
+}

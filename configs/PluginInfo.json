@@ -1,0 +1,7 @@
+{
+    "FullName": "DinoBlockerPlugin",
+    "Description": "Automatically manages wild dino spawns based on player presence to reduce server load",
+    "Version": 1.0,
+    "MinApiVersion": 1.19,
+    "Dependencies": []
+}

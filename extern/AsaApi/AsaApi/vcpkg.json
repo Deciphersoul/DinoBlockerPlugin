@@ -1,0 +1,28 @@
+{
+  "name": "asaapi",
+  "version": "1.0.0",
+  "dependencies": [
+    {
+      "name": "fmt"
+    },
+    {
+      "name": "openssl"
+    },
+    {
+      "name": "poco",
+      "features": [
+        "netssl"
+      ]
+    },
+    {
+      "name": "detours"
+    },
+    {
+      "name": "zlib"
+    },
+    {
+      "name": "minizip"
+    }
+  ],
+  "builtin-baseline": "ff9b47f7c77a9a49a99c013a8895e60fca360467"
+}

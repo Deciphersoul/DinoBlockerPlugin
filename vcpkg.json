@@ -1,0 +1,13 @@
+{
+  "name": "dinoblockerplugin",
+  "version": "1.0.0",
+  "dependencies": [
+    {
+      "name": "fmt"
+    },
+    {
+      "name": "nlohmann-json"
+    }
+  ],
+  "builtin-baseline": "ff9b47f7c77a9a49a99c013a8895e60fca360467"
+}
