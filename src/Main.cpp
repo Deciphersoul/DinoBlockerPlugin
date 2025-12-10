@@ -194,8 +194,8 @@ int DinoBlocker::GetPlayerCount()
         return 0;
 
     int count = 0;
-    const auto& playerControllers = world->PlayerControllerListField();
-    for (auto& pc : playerControllers)
+    auto& playerControllers = world->PlayerControllerListField();
+    for (TWeakObjectPtr<APlayerController> pc : playerControllers)
     {
         if (pc.Get() != nullptr)
             count++;
@@ -416,13 +416,23 @@ void RconStatus(RCONClientConnection* rcon_connection, RCONPacket* rcon_packet, 
     FString reply;
     
     reply += L"=== DinoBlocker Status ===\n";
-    reply += FString::Format(L"Plugin Enabled: {}\n", DinoBlocker::g_State.PluginEnabled.load() ? L"Yes" : L"No");
-    reply += FString::Format(L"Player Count: {}\n", DinoBlocker::g_State.PlayerCount.load());
-    reply += FString::Format(L"Spawns Blocked: {}\n", DinoBlocker::g_State.SpawnsBlocked.load() ? L"Yes" : L"No");
-    reply += FString::Format(L"Countdown Active: {}\n", DinoBlocker::g_State.CountdownActive.load() ? L"Yes" : L"No");
-    reply += FString::Format(L"Test Mode: {}\n", DinoBlocker::g_Config.TestMode ? L"ON" : L"OFF");
-    reply += FString::Format(L"Delay: {}s\n", DinoBlocker::GetActiveDelay());
-    reply += FString::Format(L"Method: {}\n", FString(DinoBlocker::g_Config.Method.c_str()));
+    reply += L"Plugin Enabled: ";
+    reply += DinoBlocker::g_State.PluginEnabled.load() ? L"Yes\n" : L"No\n";
+    reply += L"Player Count: ";
+    reply += FString::FromInt(DinoBlocker::g_State.PlayerCount.load());
+    reply += L"\n";
+    reply += L"Spawns Blocked: ";
+    reply += DinoBlocker::g_State.SpawnsBlocked.load() ? L"Yes\n" : L"No\n";
+    reply += L"Countdown Active: ";
+    reply += DinoBlocker::g_State.CountdownActive.load() ? L"Yes\n" : L"No\n";
+    reply += L"Test Mode: ";
+    reply += DinoBlocker::g_Config.TestMode ? L"ON\n" : L"OFF\n";
+    reply += L"Delay: ";
+    reply += FString::FromInt(DinoBlocker::GetActiveDelay());
+    reply += L"s\n";
+    reply += L"Method: ";
+    reply += FString(DinoBlocker::g_Config.Method.c_str());
+    reply += L"\n";
 
     rcon_connection->SendMessageW(rcon_packet->Id, 0, &reply);
 }
@@ -457,9 +467,11 @@ void RconTestMode(RCONClientConnection* rcon_connection, RCONPacket* rcon_packet
     DinoBlocker::g_Config.TestMode = !DinoBlocker::g_Config.TestMode;
     DinoBlocker::SaveConfig();
     
-    FString reply = FString::Format(L"DinoBlocker: Test mode {} (delay: {}s)", 
-        DinoBlocker::g_Config.TestMode ? L"ENABLED" : L"DISABLED",
-        DinoBlocker::GetActiveDelay());
+    FString reply = L"DinoBlocker: Test mode ";
+    reply += DinoBlocker::g_Config.TestMode ? L"ENABLED" : L"DISABLED";
+    reply += L" (delay: ";
+    reply += FString::FromInt(DinoBlocker::GetActiveDelay());
+    reply += L"s)";
     
     rcon_connection->SendMessageW(rcon_packet->Id, 0, &reply);
     Log::GetLog()->info("DinoBlocker: Test mode toggled to {} via RCON", 
@@ -480,12 +492,13 @@ void DinoBlocker::RegisterCommands()
 
     auto& commands = AsaApi::GetCommands();
     
-    commands.AddRconCommand(g_Config.CommandPrefix + ".status", &RconStatus);
-    commands.AddRconCommand(g_Config.CommandPrefix + ".enable", &RconEnable);
-    commands.AddRconCommand(g_Config.CommandPrefix + ".disable", &RconDisable);
-    commands.AddRconCommand(g_Config.CommandPrefix + ".wipe", &RconWipe);
-    commands.AddRconCommand(g_Config.CommandPrefix + ".testmode", &RconTestMode);
-    commands.AddRconCommand(g_Config.CommandPrefix + ".reload", &RconReload);
+    FString prefix(g_Config.CommandPrefix.c_str());
+    commands.AddRconCommand(prefix + L".status", &RconStatus);
+    commands.AddRconCommand(prefix + L".enable", &RconEnable);
+    commands.AddRconCommand(prefix + L".disable", &RconDisable);
+    commands.AddRconCommand(prefix + L".wipe", &RconWipe);
+    commands.AddRconCommand(prefix + L".testmode", &RconTestMode);
+    commands.AddRconCommand(prefix + L".reload", &RconReload);
     
     Log::GetLog()->info("DinoBlocker: RCON commands registered with prefix '{}'", g_Config.CommandPrefix);
 }
@@ -494,12 +507,13 @@ void DinoBlocker::UnregisterCommands()
 {
     auto& commands = AsaApi::GetCommands();
     
-    commands.RemoveRconCommand(g_Config.CommandPrefix + ".status");
-    commands.RemoveRconCommand(g_Config.CommandPrefix + ".enable");
-    commands.RemoveRconCommand(g_Config.CommandPrefix + ".disable");
-    commands.RemoveRconCommand(g_Config.CommandPrefix + ".wipe");
-    commands.RemoveRconCommand(g_Config.CommandPrefix + ".testmode");
-    commands.RemoveRconCommand(g_Config.CommandPrefix + ".reload");
+    FString prefix(g_Config.CommandPrefix.c_str());
+    commands.RemoveRconCommand(prefix + L".status");
+    commands.RemoveRconCommand(prefix + L".enable");
+    commands.RemoveRconCommand(prefix + L".disable");
+    commands.RemoveRconCommand(prefix + L".wipe");
+    commands.RemoveRconCommand(prefix + L".testmode");
+    commands.RemoveRconCommand(prefix + L".reload");
 }
 
 // ============================================================================
